@@ -1,0 +1,104 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+
+public class Game extends JPanel implements ActionListener, KeyListener {
+    private Timer timer;
+    private int playerX, playerY;
+    private ArrayList<Rectangle> bullets;
+    private boolean moveLeft, moveRight, moveUp, moveDown;
+    
+    public Game() {
+        playerX = 300;
+        playerY = 400;
+        bullets = new ArrayList<>();
+        moveLeft = moveRight = moveUp = moveDown = false;
+        
+        timer = new Timer(10, this); // Atualiza a cada 10 ms
+        timer.start();
+        
+        addKeyListener(this);
+        setFocusable(true);
+    }
+    
+    public void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        
+        // Desenha o fundo
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, getWidth(), getHeight());
+        
+        // Desenha o jogador
+        g.setColor(Color.GREEN);
+        g.fillRect(playerX, playerY, 30, 30);
+        
+        // Desenha as balas
+        g.setColor(Color.RED);
+        for (Rectangle bullet : bullets) {
+            g.fillRect(bullet.x, bullet.y, 5, 10);
+        }
+    }
+    
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        // Movimento do jogador
+        if (moveLeft && playerX > 0) playerX -= 5;
+        if (moveRight && playerX < getWidth() - 30) playerX += 5;
+        if (moveUp && playerY > 0) playerY -= 5;
+        if (moveDown && playerY < getHeight() - 30) playerY += 5;
+        
+        // Movimento das balas
+        for (int i = 0; i < bullets.size(); i++) {
+            Rectangle bullet = bullets.get(i);
+            bullet.y -= 5; // A bala sobe
+            if (bullet.y < 0) {
+                bullets.remove(i);
+                i--;
+            }
+        }
+        
+        repaint();
+    }
+    
+    @Override
+    public void keyPressed(KeyEvent e) {
+        int key = e.getKeyCode();
+        
+        if (key == KeyEvent.VK_LEFT) moveLeft = true;
+        if (key == KeyEvent.VK_RIGHT) moveRight = true;
+        if (key == KeyEvent.VK_UP) moveUp = true;
+        if (key == KeyEvent.VK_DOWN) moveDown = true;
+        if (key == KeyEvent.VK_SPACE) shootBullet();
+    }
+    
+    @Override
+    public void keyReleased(KeyEvent e) {
+        int key = e.getKeyCode();
+        
+        if (key == KeyEvent.VK_LEFT) moveLeft = false;
+        if (key == KeyEvent.VK_RIGHT) moveRight = false;
+        if (key == KeyEvent.VK_UP) moveUp = false;
+        if (key == KeyEvent.VK_DOWN) moveDown = false;
+    }
+    
+    @Override
+    public void keyTyped(KeyEvent e) {
+        // Não necessário para esse jogo
+    }
+    
+    public void shootBullet() {
+        // Adiciona uma nova bala à lista
+        bullets.add(new Rectangle(playerX + 12, playerY, 5, 10));
+    }
+    
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Jogo de Tiros");
+        Game gamePanel = new Game();
+        
+        frame.setSize(800, 600);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.add(gamePanel);
+        frame.setVisible(true);
+    }
+}
